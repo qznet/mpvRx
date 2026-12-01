@@ -111,6 +111,11 @@ android {
         abiFilters += activeAbis
       }
     }
+    // Also restrict the packaged jniLibs. The CMake abiFilters above only limit the
+    // native build; without this the AAR's other ABIs still get packaged into the APK.
+    ndk {
+      abiFilters += activeAbis
+    }
   }
 
   externalNativeBuild {
@@ -236,7 +241,11 @@ android {
       isEnable = !isBundleBuild
       reset()
       include(*activeAbis.toTypedArray())
-      isUniversalApk = activeAbis.size > 1
+      // TV fork: always emit a universal APK. With a single ABI (e.g. -PtargetAbi=armeabi-v7a)
+      // AGP otherwise produces no non-density APK and fongmi is in universalOnlyDistributions
+      // (its ABI splits get disabled), so the build would emit nothing. Packaged native libs
+      // still follow activeAbis.
+      isUniversalApk = true
     }
   }
 
