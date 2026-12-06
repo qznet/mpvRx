@@ -24,7 +24,9 @@ class DecoderPreferences(
   val tryHWDecoding = preferenceStore.getBoolean("try_hw_dec", true)
 
   /** vo=mediacodec_embed: MediaCodec draws every video straight to the screen, without mpv's renderer. */
-  val mediaCodecEmbed = preferenceStore.getBoolean("mediacodec_embed", false)
+  // TV fork: zero-copy HW+ output is the verified path on our Mali-G52 / Android 9 TV.
+  // Upstream ships this off by default; enable it out of the box for TV sideloads.
+  val mediaCodecEmbed = preferenceStore.getBoolean("mediacodec_embed", true)
   val gpuNext = preferenceStore.getBoolean("gpu_next", false)
   val useVulkan = preferenceStore.getBoolean("use_vulkan", false)
   val hdrScreenOutput = preferenceStore.getBoolean("hdr_screen_output", false)

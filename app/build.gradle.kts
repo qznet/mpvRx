@@ -122,6 +122,11 @@ android {
         abiFilters += activeAbis
       }
     }
+    // TV fork: also filter the prebuilt AAR's jniLibs to the selected ABI, so a
+    // -PtargetAbi=armeabi-v7a dispatch produces a genuinely thin v7a-only APK.
+    ndk {
+      abiFilters += activeAbis
+    }
   }
 
   externalNativeBuild {
@@ -247,7 +252,10 @@ android {
       isEnable = !isBundleBuild
       reset()
       include(*activeAbis.toTypedArray())
-      isUniversalApk = activeAbis.size > 1
+      // TV fork: fongmi is universal-only; with a single ABI and isUniversalApk=false
+      // AGP emits no APK at all ("No non-density apk found"). Always emit the
+      // universal-named APK so a thin v7a dispatch has a usable artifact.
+      isUniversalApk = true
     }
   }
 
